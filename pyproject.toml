@@ -13,8 +13,8 @@ dependencies = ["yt-dlp"]
 keywords = ["yt-dlp", "yt-dlp-plugins", "cookies", "privacy", "youtube-dl"]
 
 [project.urls]
-Homepage = "https://codeberg.org/snowfox-rubait-96/cookie-master"
-Repository = "https://codeberg.org/snowfox-rubait-96/cookie-master"
+Homepage = "https://github.com/snowfox-rubait/yt-dlp-cookie-master"
+Repository = "https://github.com/snowfox-rubait/yt-dlp-cookie-master"
 
 [tool.setuptools.packages.find]
 include = ["yt_dlp_plugins*"]

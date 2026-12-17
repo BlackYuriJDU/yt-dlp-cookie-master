@@ -1,8 +1,37 @@
 # yt-dlp-cookie-master
 
-A [yt-dlp](https://github.com/yt-dlp/yt-dlp) plugin that transparently injects
-encrypted cookies from [Cookie Master](https://codeberg.org/snowfox-rubait-96/cookie-master)
-into your downloads — no process substitution, no plaintext cookie files, no wrappers.
+**Use your logged-in cookies with yt-dlp without a plaintext `cookies.txt` sitting on disk** — this yt-dlp plugin calls [Cookie Master](https://github.com/snowfox-rubait/cookie-master)'s `cookie-jar use`, decrypts your age-encrypted cookies in memory only, and injects them into yt-dlp. You run `yt-dlp` exactly as always. For yt-dlp users who need authenticated downloads but don't want session cookies in a readable file.
+
+**Status:** personal project, version 0.1.0, MIT licensed, Python 3.8+. **Not on PyPI yet** — install from GitHub (below). Also note: the plugin's first-run auto-download of the `cookie-jar` binary currently points at stale Codeberg release assets and will fail; install `cookie-jar` manually and put it on `PATH` for now ([issue #1](https://github.com/snowfox-rubait/yt-dlp-cookie-master/issues/1)). You also need the Cookie Master extension + `cookie-jar init` already done.
+
+> **Never share real cookies, age private keys/identities, auth tokens, passwords, or encrypted bundles** — not in issues, PRs, screenshots, or chat. Anyone with your cookies has your sessions. Use dummy data (`example.com`, throwaway keys) for reports and demos.
+
+## The Cookie Master ecosystem
+
+Three repos, one idea: **cookies are encrypted with [age](https://age-encryption.org/) inside the browser, before they leave it** — everything downstream only ever handles ciphertext, and decryption happens on demand, in memory.
+
+| Repo | What it does | Use it when |
+|---|---|---|
+| [cookie-master](https://github.com/snowfox-rubait/cookie-master) | Desktop version: extension encrypts and sends to a local `cookie-jar` listener (127.0.0.1 only); Rust CLI + TUI decrypts on demand to stdout | You want cookies on your own machine for `yt-dlp`, `gallery-dl`, `curl` |
+| [cookie-master-bot](https://github.com/snowfox-rubait/cookie-master-bot) | Bot/headless version: extension downloads an age-encrypted bundle file; `cookie-jar import` stores ciphertext; no listener, no TUI | Cookies must travel over an untrusted channel (e.g. Telegram) to a server/bot |
+| [yt-dlp-cookie-master](https://github.com/snowfox-rubait/yt-dlp-cookie-master) | yt-dlp plugin that calls `cookie-jar use` and injects decrypted cookies into yt-dlp in memory | You use yt-dlp and don't want a plaintext `cookies.txt` or process-substitution wrappers |
+
+## Quickstart
+
+```bash
+# 1. Install cookie-jar (see cookie-master) and put it on PATH, then:
+cookie-jar init   # if you have not already; send cookies from the extension
+
+# 2. Install this plugin from GitHub (not on PyPI yet):
+pip install "git+https://github.com/snowfox-rubait/yt-dlp-cookie-master"
+
+# 3. Download as normal — first run asks which profile + master password
+yt-dlp "https://youtube.com/watch?v=..."
+```
+
+## Screenshots / demo
+
+_No demo capture yet — it must use a dummy profile/site, never a real session or password. Wanted: a short terminal recording of a first run (profile pick + password prompt) against a throwaway jar. Contributions welcome; see [CONTRIBUTING.md](CONTRIBUTING.md)._
 
 ## How it works
 
@@ -14,19 +43,26 @@ Cookies are **never written to disk** during this process — they live in a RAM
 
 ## Install
 
+The plugin is **not on PyPI yet**; install it from GitHub:
+
 ```bash
-pip install yt-dlp-cookie-master
+pip install "git+https://github.com/snowfox-rubait/yt-dlp-cookie-master"
 ```
 
-The plugin will automatically download the correct `cookie-jar` binary for your
-platform (Linux, macOS, Windows) on first use. No Rust or Cargo required.
+You also need the `cookie-jar` binary on your `PATH`. Download it from the
+[cookie-master releases](https://github.com/snowfox-rubait/cookie-master/releases)
+or build it from source:
 
-If you prefer to install `cookie-jar` manually, build it from source:
 ```bash
-git clone https://codeberg.org/snowfox-rubait-96/cookie-master
+git clone https://github.com/snowfox-rubait/cookie-master
 cd cookie-master/cookie-jar && cargo build --release
 sudo cp target/release/cookie-jar /usr/local/bin/
 ```
+
+> Known issue: the plugin can try to auto-download `cookie-jar` on first use,
+> but that code still points at stale Codeberg release assets whose names no
+> longer match current releases, so it will fail. Manual install above is the
+> supported path until [issue #1](https://github.com/snowfox-rubait/yt-dlp-cookie-master/issues/1) is fixed.
 
 ## First use
 
@@ -80,6 +116,10 @@ rm ~/.config/yt-dlp/cookie-master.json
 - Python 3.8+
 - yt-dlp
 - Cookie Master browser extension + `cookie-jar init` already run
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for dev setup and the security rules (never attach real cookies/keys/passwords). Security reports: [SECURITY.md](SECURITY.md).
 
 ## License
 
