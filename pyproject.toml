@@ -1,6 +1,6 @@
 [build-system]
 requires = ["setuptools>=61"]
-build-backend = "setuptools.backends.legacy:build"
+build-backend = "setuptools.build_meta"
 
 [project]
 name = "yt-dlp-cookie-master"
@@ -13,8 +13,8 @@ dependencies = ["yt-dlp"]
 keywords = ["yt-dlp", "yt-dlp-plugins", "cookies", "privacy", "youtube-dl"]
 
 [project.urls]
-Homepage = "https://codeberg.org/snowfox-rubait-96/cookie-master"
-Repository = "https://codeberg.org/snowfox-rubait-96/cookie-master"
+Homepage = "https://github.com/snowfox-rubait/yt-dlp-cookie-master"
+Repository = "https://github.com/snowfox-rubait/yt-dlp-cookie-master"
 
 [tool.setuptools.packages.find]
 include = ["yt_dlp_plugins*"]
